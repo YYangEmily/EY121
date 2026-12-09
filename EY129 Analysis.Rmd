@@ -1,0 +1,251 @@
+---
+title: "EY129 Analysis"
+author: "Emily Yang"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(dplyr)
+library(readxl)
+library(ggplot2)
+library(ggpubr)
+library(DescTools)
+
+
+library(writexl)
+
+# Export your table to the current working directory
+#write_xlsx(j, "jtable.xlsx")
+```
+
+```{r }
+df <- read_excel("~/Documents/Experiments/12.5.26 EY129 Sugar mScarlet.xlsx", 
+    sheet = "Sheet1")
+
+newdf<- df %>%
+  group_by(ID) %>%
+  summarize(across(A1:G11, max)) 
+
+newdf1<- newdf %>%
+  slice(seq(from = 1, to = n(), by = 2))
+newdf2 <- newdf %>%
+  slice(seq(from = 2, to = n(), by = 2))
+
+
+
+min <-c(0,7.5,15,22.5,30,37.5,45,52.5,60,67.5,75,82.5,90,97.5,105,112.5,120,127.5,135,142.5,150,157.5,165,172.5,180,187.5,195,202.5,210,217.5,225,232.5,240,247.5,255,262.5,270,277.5,285,292.5,300,307.5,315,322.5,330,337.5,345,352.5,360,367.5,375,382.5,390,397.5,405,412.5,420,427.5,435,442.5,450,457.5,465,472.5,480,487.5,495,502.5,510,517.5,525,532.5,540,547.5,555,562.5,570,577.5,585,592.5,600,607.5,615,622.5,630,637.5,645,652.5,660,667.5,675,682.5,690,697.5,705,712.5,720,727.5,735,742.5,750,757.5,765,772.5,780,787.5,795,802.5,810,817.5,825,832.5,840,847.5,855,862.5,870,877.5,885,892.5,900,907.5,915,922.5,930,937.5,945,952.5,960,967.5,975,982.5,990,997.5,1005,1012.5,1020,1027.5,1035,1042.5,1050,1057.5,1065,1072.5,1080,1087.5,1095)
+
+i <- cbind(newdf1,min)
+j <- cbind(newdf2,min)
+
+
+```
+
+```{r Scarlet Lum 1}
+colors <- c("Alive" = "steelblue", "Control" = "black", "Dead" = "red", "Delayed Dead"="purple")
+
+p <- ggplot(i, aes(x=min)) + 
+  geom_line(aes(y = A1, color="RedF")) + 
+  #geom_line(aes(y = A3, color="3pm")) + 
+  geom_line(aes(y = A5, color="Tube1")) + 
+  geom_line(aes(y = A7, color="Tube2")) + 
+  geom_line(aes(y = A9, color="Tube3")) + 
+  geom_line(aes(y = A11, color="Tube3")) + 
+  geom_line(aes(y = C1, color="RedF")) + 
+  geom_line(aes(y = C3, color="RedF")) + 
+  geom_line(aes(y = C5, color="Tube1")) + 
+  geom_line(aes(y = C7, color="Tube2")) + 
+  geom_line(aes(y = C9, color="Tube3")) + 
+  geom_line(aes(y = C11, color="Tube3")) + 
+  geom_line(aes(y = E1, color="RedF")) + 
+  geom_line(aes(y = E3, color="RedF")) +
+  geom_line(aes(y = E5, color="Tube1")) + 
+  geom_line(aes(y = E7, color="Tube2")) + 
+  geom_line(aes(y = E9, color="Tube3")) +
+  geom_line(aes(y = E11, color="Tube3")) + 
+  geom_line(aes(y = G1, color="RedF")) + 
+  geom_line(aes(y = G3, color="RedF")) + 
+  geom_line(aes(y = G5, color="Tube1")) + 
+  geom_line(aes(y = G7, color="Tube2")) + 
+  geom_line(aes(y = G9, color="Tube3")) + 
+  geom_line(aes(y = G11, color="Tube3")) +
+  labs(title="EY129 Lum",
+        x ="Time (min)", y = "Luminescence (AU)", color = "Legend")#+
+    scale_color_manual(values = colors)
+p
+#ggsave("EY129 LumTube.png")
+
+geom_line(aes(y = A1, color="3pm")) + 
+  #geom_line(aes(y = A3, color="3pm")) + 
+  geom_line(aes(y = A5, color="11pm")) + 
+  geom_line(aes(y = A7, color="3pm")) + 
+  geom_line(aes(y = A9, color="11pm")) + 
+  geom_line(aes(y = A11, color="5pm")) + 
+  geom_line(aes(y = C1, color="11pm")) + 
+  geom_line(aes(y = C3, color="3pm")) + 
+  geom_line(aes(y = C5, color="3pm")) + 
+  geom_line(aes(y = C7, color="3pm")) + 
+  geom_line(aes(y = C9, color="5pm")) + 
+  geom_line(aes(y = C11, color="3pm")) + 
+  geom_line(aes(y = E1, color="10am")) + 
+  geom_line(aes(y = E3, color="5pm")) +
+  geom_line(aes(y = E5, color="11pm")) + 
+  geom_line(aes(y = E7, color="5pm")) + 
+  geom_line(aes(y = E9, color="11pm")) +
+  geom_line(aes(y = E11, color="11pm")) + 
+  geom_line(aes(y = G1, color="5pm")) + 
+  geom_line(aes(y = G3, color="3pm")) + 
+  geom_line(aes(y = G5, color="5pm")) + 
+  geom_line(aes(y = G7, color="3pm")) + 
+  geom_line(aes(y = G9, color="10am")) + 
+  geom_line(aes(y = G11, color="11pm")) + 
+```
+
+```{r Scarlet Fluor 1}
+colors <- c("10am" = "orange", "3pm" = "yellow", "5pm" = "darkgreen", "11pm"="purple")
+
+p <- ggplot(j, aes(x=min)) + 
+  geom_line(aes(y = A1, color="RedF")) + 
+  #geom_line(aes(y = A3, color="3pm")) + 
+  geom_line(aes(y = A5, color="Tube1")) + 
+  geom_line(aes(y = A7, color="Tube2")) + 
+  geom_line(aes(y = A9, color="Tube3")) + 
+  geom_line(aes(y = A11, color="Tube3")) + 
+  geom_line(aes(y = C1, color="RedF")) + 
+  geom_line(aes(y = C3, color="RedF")) + 
+  geom_line(aes(y = C5, color="Tube1")) + 
+  geom_line(aes(y = C7, color="Tube2")) + 
+  geom_line(aes(y = C9, color="Tube3")) + 
+  geom_line(aes(y = C11, color="Tube3")) + 
+  geom_line(aes(y = E1, color="RedF")) + 
+  geom_line(aes(y = E3, color="RedF")) +
+  geom_line(aes(y = E5, color="Tube1")) + 
+  geom_line(aes(y = E7, color="Tube2")) + 
+  geom_line(aes(y = E9, color="Tube3")) +
+  geom_line(aes(y = E11, color="Tube3")) + 
+  geom_line(aes(y = G1, color="RedF")) + 
+  geom_line(aes(y = G3, color="RedF")) + 
+  geom_line(aes(y = G5, color="Tube1")) + 
+  geom_line(aes(y = G7, color="Tube2")) + 
+  geom_line(aes(y = G9, color="Tube3")) + 
+  geom_line(aes(y = G11, color="Tube3")) + 
+  labs(title="EY129 Fluor",
+        x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")#+
+    scale_color_manual(values = colors)
+p
+#ggsave("EY129 FluorTube.png")
+
+
+```
+```{r}
+b<- acf_list <- lapply(j, acf, plot = FALSE)
+b
+```
+
+```{r Lum_smoothed}
+
+k <- 5  # median window in reads (odd number; 5 reads = 22.5 min)
+
+smooth <- function(x) {
+  m <- runmed(x, k, endrule = "median")
+  p <- c(m[1], m, m[length(m)])  
+  (head(p, -2) + 2 * m + tail(p, -2)) / 4
+}
+
+long <- j %>%
+  pivot_longer(-c(ID, min, A3), names_to = "well", values_to = "lum") %>%
+  mutate(status = case_when(well %in% c("E1", "G9") ~ "Dead",
+                            str_ends(well, "11")    ~ "Control",
+                            TRUE                    ~ "Alive")) %>%
+  group_by(well) %>%
+  mutate(lum_smooth = smooth(lum))
+
+mean(long)
+
+p_smooth <- ggplot(long, aes(x = min, group = well, color = status)) +
+  geom_line(aes(y = lum), alpha = 0.25, linewidth = 0.2) +  # raw
+  geom_line(aes(y = lum_smooth), linewidth = 0.45) +        # smoothed
+  #geom_hline(yintercept = 32, linetype = "solid", color = "black")+
+  labs(title = "EY123 Fluor2 (smoothed)",
+       x = "Time (min)", y = "Fluorescence (AU)", color = "Legend") +
+  scale_color_manual(values = colors)
+p_smooth
+#ggsave("EY123 Fluor smoothed comp.png")
+
+```
+
+
+```{r AUC1}
+
+
+my_vec <- numeric()
+
+
+
+for (col in j) {
+    a <- AUC(min, col, method = c("trapezoid"))
+    my_vec <- c(my_vec, a)
+}
+
+print(my_vec)
+```
+```{r}
+df <- data.frame(status=c("3pm","11pm","3pm","11pm","5pm","11pm","3pm","3pm","3pm","5pm","3pm","10am","5pm","11pm","5pm","11pm","11pm","5pm","3pm","5pm","3pm","10am","11pm"),
+    lum=c(585446.2,   421050.0,  262811.2,  313057.5,  536021.2,  363318.8,1006140.0,  398415.0,  498637.5,  371445.0,  322053.8,  463151.2,  703398.8,  254767.5,504855.0,  479685.0,  336120.0,  708112.5,  362730.0,  372738.8,  290865.0,  360813.8, 458336.2),
+    fluor=c(35970.00, 38910.00,  20325.00,  31065.00,  35906.25,  38163.75,
+  37755.00,  30228.75,  18971.25,  21671.25,  20842.50,  31305.00,  33517.50,  17223.75,
+18810.00,  29325.00,  31290.00,  62936.25,  22800.00,  31976.25,  11475.00,  18011.25,
+41362.50))
+
+p <- ggplot(df, aes(x=lum, y=fluor))+
+  labs(title = "EY129 AUC Comparison",
+       x = "Luminescence (AU)", y = "Fluorescence (AU)") +
+  geom_point()+
+  geom_smooth(method = "lm", se = TRUE)+
+  stat_cor(method = "pearson")
+p
+
+
+p <- ggplot(df, aes(x=status, y=fluor)) +
+geom_bar(stat="summary", 
+           fun=mean,
+           aes(fill=status)) +
+  geom_point(position = position_jitter(width = 0.2), color = "black")+
+  stat_compare_means(comparisons = my_comparisons)+
+  labs(title="EY129 Fluor AUC",
+        x ="Condition", y = "Area Under Curve")
+p
+
+#ggsave("EY129 Fluor AUC.png")
+#"Red","Tube1","Tube2","Tube3","Tube3","Red","Red","Tube1","Tube2","Tube3","Tube3","Red","Red","Tube1","Tube2","Tube3","Tube3","Red","Red","Tube1","Tube2","Tube3","Tube3"
+#status=c("3pm","11pm","3pm","11pm","5pm","11pm","3pm","3pm","3pm","5pm","3pm","10am","5pm","11pm","5pm","11pm","11pm","5pm","3pm","5pm","3pm","10am","11pm"
+```
+
+
+```{r Autocorrelation}
+df <- read_excel("~/Documents/Experiments/12.5.26 EY129 Sugar mScarlet.xlsx", 
+    sheet = "Sheet2")
+
+df_long <- df %>%
+  pivot_longer(
+    cols = c(Lum, Fluor), # Columns to gather into rows
+    names_to = "Time",  # Name of the column for old column headers
+    values_to = "new_val_col"   # Name of the column for the cell values
+  )
+df_long
+
+df1<- subset(df_long, Time == "Fluor")
+
+# A really basic boxplot.
+ggplot(df1, aes(x=as.factor(Time), y=new_val_col,color=Status)) + 
+    geom_boxplot() + 
+    labs(title = "EY129 Fluor Autocorrelation",
+       x = "Time", y = "Autocorrelation")
+#ggsave("EY129 Fluor Auto.png")
+
+
+```

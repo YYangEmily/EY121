@@ -15,6 +15,10 @@ library(ggpubr)
 library(DescTools)
 
 
+library(writexl)
+
+# Export your table to the current working directory
+write_xlsx(j, "jtable.xlsx")
 ```
 
 ```{r }
@@ -24,25 +28,35 @@ df <- read_excel("~/Documents/Experiments/11.4.26 EY123 mScarlet.xlsx",
 newdf<- df %>%
   group_by(ID) %>%
   summarize(across(A1:G11, max)) 
+
 result <- df %>%
   group_by(ID) %>%
   summarise(across(A1:G11,sum))
 
 #newdf1<- result %>%
-  #slice(seq(from = 1, to = n(), by = 2))
+ # slice(seq(from = 1, to = n(), by = 2))
 #newdf2 <- result %>%
-  #slice(seq(from = 2, to = n(), by = 2)) 
+ # slice(seq(from = 2, to = n(), by = 2)) 
 
 newdf1<- newdf %>%
   slice(seq(from = 1, to = n(), by = 2))
 newdf2 <- newdf %>%
   slice(seq(from = 2, to = n(), by = 2))
 
+
+
 min <-c(0,7.5,15,22.5,30,37.5,45,52.5,60,67.5,75,82.5,90,97.5,105,112.5,120,127.5,135,142.5,150,157.5,165,172.5,180,187.5,195,202.5,210,217.5,225,232.5,240,247.5,255,262.5,270,277.5,285,292.5,300,307.5,315,322.5,330,337.5,345,352.5,360,367.5,375,382.5,390,397.5,405,412.5,420,427.5,435,442.5,450,457.5,465,472.5,480,487.5,495,502.5,510,517.5,525,532.5,540,547.5,555,562.5,570,577.5,585,592.5,600,607.5,615,622.5,630,637.5,645,652.5,660,667.5,675,682.5,690,697.5,705,712.5,720,727.5,735,742.5,750,757.5)
 
 i <- cbind(newdf1,min)
 j <- cbind(newdf2,min)
 
+
+```
+
+```{r}
+
+b<- acf_list <- lapply(j, acf, plot = FALSE)
+b
 ```
 
 ```{r Scarlet Lum 1}
@@ -73,7 +87,7 @@ p <- ggplot(i, aes(x=min)) +
   geom_line(aes(y = G7, color="Alive")) + 
   geom_line(aes(y = G9, color="Alive")) + 
   geom_line(aes(y = G11, color="Control")) + 
-  labs(title="EY123 Lum",
+  labs(title="EY123 Max Lum",
         x ="Time (min)", y = "Luminescence (AU)", color = "Legend")+
     scale_color_manual(values = colors)
 p
@@ -90,7 +104,7 @@ p <- ggplot(j, aes(x=min)) +
   geom_line(aes(y = A5, color="Alive")) + 
   geom_line(aes(y = A7, color="Alive")) + 
   geom_line(aes(y = A9, color="Alive")) + 
-  geom_line(aes(y = A11, color="Control")) + 
+  #geom_line(aes(y = A11, color="Control")) + 
   geom_line(aes(y = C1, color="Alive")) + 
   geom_line(aes(y = C3, color="Alive")) + 
   geom_line(aes(y = C5, color="Alive")) + 
@@ -109,7 +123,7 @@ p <- ggplot(j, aes(x=min)) +
   geom_line(aes(y = G7, color="Alive")) + 
   geom_line(aes(y = G9, color="Alive")) + 
   geom_line(aes(y = G11, color="Control")) + 
-  labs(title="EY123 Fluor",
+  labs(title="EY123 Max Fluor",
         x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")+
     scale_color_manual(values = colors)
 p
@@ -117,6 +131,41 @@ p
 
 
 ```
+
+```{r Lum_smoothed}
+k <- 5  # median window in reads (odd number; 5 reads = 22.5 min)
+
+smooth <- function(x) {
+  m <- runmed(x, k, endrule = "median")
+  p <- c(m[1], m, m[length(m)])  
+  (head(p, -2) + 2 * m + tail(p, -2)) / 4
+}
+
+long <- j %>%
+  pivot_longer(-c(ID, min,G1), names_to = "well", values_to = "lum") %>%
+  mutate(status = case_when(well %in% c("A1", "C7","E5","G5") ~ "Dead",
+                            str_ends(well, "11")    ~ "Control",
+                            TRUE                    ~ "Alive")) %>%
+  group_by(well) %>%
+  mutate(lum_smooth = smooth(lum))
+
+mean(long)
+
+p_smooth <- ggplot(long, aes(x = min, group = well, color = status)) +
+  #geom_line(aes(y = lum), alpha = 0.25, linewidth = 0.2) +  # raw
+  geom_line(aes(y = lum_smooth), linewidth = 0.45) +        # smoothed
+  #geom_hline(yintercept = 32, linetype = "solid", color = "black")+
+  labs(title = "EY123 Fluor (smoothed)",
+       x = "Time (min)", y = "Fluorescence (AU)", color = "Legend") +
+  scale_color_manual(values = colors)
+p_smooth
+#ggsave("EY123 Fluor smoothed comp.png")
+```
+```{r}
+subset(long, long$lum_smooth > 32)
+```
+
+
 ```{r AUC1}
 
 
@@ -133,13 +182,20 @@ print(my_vec)
 ```
 
 ```{r Graph1}
-df <- data.frame(dose=c("Dead","Alive","Alive","Alive","Alive","Control","Alive","Alive","Alive","Dead","Alive","Control","Alive","Alive","Dead","Alive","Alive","Control","Alive","Dead","Alive","Alive","Control"),
-    len=c(11520.00,  11925.00,  15367.50,  20816.25,  21026.25,  22387.50,  14741.25,  31728.75,  27948.75,  36165.00, 12948.75,  10091.25,  15356.25,  24476.25,  17501.25,  14291.25,  11730.00,  13128.75,  11516.25,  19980.00, 13140.00,  23002.50,  13132.50))
+dfl <- data.frame(dose=c("Dead","Alive","Alive","Alive","Alive","Control","Alive","Alive","Alive","Dead","Alive","Control","Alive","Alive","Dead","Alive","Alive","Control","Alive","Dead","Alive","Alive","Control"),
+    len=c(1050386.25,  744870.00,  859455.00,  946166.25,  621757.50,   11021.25,  590231.25,  894420.00,  901593.75,
+639322.50,  840420.00,   11392.50,  636273.75,  649721.25, 1487587.50,  702648.75,  691815.00,   10680.00, 916042.50, 1003953.75,  616507.50,  932756.25,   10582.50))
 
-    
+dff <- data.frame(dose=c("Dead","Alive","Alive","Alive","Alive","Control","Alive","Alive","Alive","Dead","Alive","Control","Alive","Alive","Dead","Alive","Alive","Control","Alive","Dead","Alive","Alive","Control"),
+    len=c(11520.00,  11925.00,  15367.50,  20816.25,  21026.25,  22387.50,  14741.25,  31728.75,  27948.75,  36165.00,
+12948.75,  10091.25,  15356.25,  24476.25, 17501.25,  14291.25,  11730.00,  13128.75,  11516.25,  19980.00,
+13140.00,  23002.50,  13132.50))
+
+
+
 my_comparisons <- list(c("Alive", "Dead"),c("Alive", "Control"))
 
-p <- ggplot(df, aes(x=dose, y=len)) +
+p <- ggplot(dff, aes(x=dose, y=len)) +
 geom_bar(stat="summary", 
            fun=mean,
            aes(fill=dose)) +
@@ -149,9 +205,25 @@ geom_bar(stat="summary",
   labs(title="EY123 Fluor AUC",
         x ="Condition", y = "Area Under Curve")
 p
+#ggsave("EY123 SFAUC.png")
 
 
-#ggsave("EY123 FAUC.png")
+df <- data.frame(status=c("Dead","Alive","Alive","Alive","Alive","Control","Alive","Alive","Alive","Dead","Alive","Control","Alive","Alive","Dead","Alive","Alive","Control","Alive","Dead","Alive","Alive","Control"),
+    lum=c(1050386.25,  744870.00,  859455.00,  946166.25,  621757.50,   11021.25,  590231.25,  894420.00,  901593.75,
+639322.50,  840420.00,   11392.50,  636273.75,  649721.25, 1487587.50,  702648.75,  691815.00,   10680.00, 916042.50, 1003953.75,  616507.50,  932756.25,   10582.50),
+    fluor=c(11520.00,  11925.00,  15367.50,  20816.25,  21026.25,  22387.50,  14741.25,  31728.75,  27948.75,  36165.00,
+12948.75,  10091.25,  15356.25,  24476.25, 17501.25,  14291.25,  11730.00,  13128.75,  11516.25,  19980.00,
+13140.00,  23002.50,  13132.50))
+
+p <- ggplot(df, aes(x=lum, y=fluor, color=status))+
+  labs(title = "EY129 AUC Comparison",
+       x = "Luminescence (AU)", y = "Fluorescence (AU)") +
+  geom_point()#+
+  #geom_smooth(method = "lm", se = TRUE)+
+  #stat_cor(method = "pearson")
+p
+
+
 ```
 
 ```{r }
@@ -168,7 +240,7 @@ result <- df %>%
 #newdf1<- result %>%
  # slice(seq(from = 1, to = n(), by = 2))
 #newdf2 <- result %>%
-#  slice(seq(from = 2, to = n(), by = 2))
+ # slice(seq(from = 2, to = n(), by = 2))
 
 newdf1<- newdf %>%
   slice(seq(from = 1, to = n(), by = 2))
@@ -180,6 +252,11 @@ min <-c(1085,1092.5,1100,1107.5,1115,1122.5,1130,1137.5,1145,1152.5,1160,1167.5,
 ii <- cbind(newdf1,min)
 jj <- cbind(newdf2,min)
 
+```
+
+```{r}
+b<- acf_list <- lapply(ii, acf, plot = FALSE)
+b
 ```
 
 ```{r Scarlet Lum 2}
@@ -210,11 +287,11 @@ p <- ggplot(ii, aes(x=min)) +
   geom_line(aes(y = G7, color="Delayed Dead")) + 
   geom_line(aes(y = G9, color="Delayed Dead")) + 
   geom_line(aes(y = G11, color="Control")) +  
-  labs(title="EY123 Lum 2",
+  labs(title="EY123 Sum Lum 2",
         x ="Time (min)", y = "Luminescence (AU)", color = "Legend")+
     scale_color_manual(values = colors)
 p
-#ggsave("EY123 Lum2.png")
+#ggsave("EY123 SLum2.png")
 
 
 ```
@@ -247,15 +324,47 @@ p <- ggplot(jj, aes(x=min)) +
   geom_line(aes(y = G7, color="Delayed Dead")) + 
   geom_line(aes(y = G9, color="Delayed Dead")) + 
   geom_line(aes(y = G11, color="Control")) + 
-  labs(title="EY123 Fluor 2",
+  labs(title="EY123 Sum Fluor 2",
         x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")+
     scale_color_manual(values = colors)
 p
-#ggsave("EY123 Fluor2.png")
+#ggsave("EY123 SFluor2.png")
 
 
 ```
 
+```{r Lum_smoothed2}
+k <- 5  # median window in reads (odd number; 5 reads = 22.5 min)
+
+smooth <- function(x) {
+  m <- runmed(x, k, endrule = "median")
+  p <- c(m[1], m, m[length(m)])  
+  (head(p, -2) + 2 * m + tail(p, -2)) / 4
+}
+
+long <- jj %>%
+  pivot_longer(-c(ID, min, A11,G1), names_to = "well", values_to = "lum") %>%
+  mutate(status = case_when(well %in% c("A1", "C7","E5","G5") ~ "Dead",
+                            str_ends(well, "11")    ~ "Control",
+                            TRUE                    ~ "Alive")) %>%
+  group_by(well) %>%
+  mutate(lum_smooth = smooth(lum))
+
+mean(long)
+
+p_smooth <- ggplot(long, aes(x = min, group = well, color = status)) +
+  geom_line(aes(y = lum), alpha = 0.25, linewidth = 0.2) +  # raw
+  geom_line(aes(y = lum_smooth), linewidth = 0.45) +        # smoothed
+  #geom_hline(yintercept = 32, linetype = "solid", color = "black")+
+  labs(title = "EY123 Fluor2 (smoothed)",
+       x = "Time (min)", y = "Fluorescence (AU)", color = "Legend") +
+  scale_color_manual(values = colors)
+p_smooth
+#ggsave("EY123 Fluor smoothed comp.png")
+```
+```{r}
+subset(long, long$lum_smooth > 32)
+```
 
 ```{r AUC2 }
 
@@ -273,25 +382,34 @@ print(my_vec)
 ```
 
 ```{r Graph2}
-df <- data.frame(dose=c("Dead","Alive", "Delayed Dead" , "Delayed Dead","Delayed Dead","Control","Delayed Dead","Alive","Alive","Dead","Delayed Dead","Control","Delayed Dead","Alive","Dead","Delayed Dead","Delayed Dead","Control","Delayed Dead","Dead","Delayed Dead","Delayed Dead","Control"),
-    len=c(11448.75,  13027.50,  39742.50,  32546.25,  26088.75,  10796.25,  40316.25, 102183.75,  84427.50, 168060.00, 21075.00,   4815.00,  25237.50, 104437.50,  22545.00,  56598.75,  25777.50,   5981.25, 11497.50,  24832.50, 12521.25,  38628.75,   5505.00))
 
-    
+dfl <- data.frame(dose=c("Dead","Alive", "Delayed Dead" , "Delayed Dead","Delayed Dead","Control","Delayed Dead","Alive","Alive","Dead","Delayed Dead","Control","Delayed Dead","Alive","Dead","Delayed Dead","Delayed Dead","Control","Delayed Dead","Dead","Delayed Dead","Delayed Dead","Control"),
+    len=c(5212537.50,  7592827.50, 12808166.25,   493372.50,   229545.00,    32355.00,  4096875.00,   278861.25,
+2211573.75,  5931528.75,  5529855.00,    31413.75,  7284052.50,   194486.25, 10592302.50,   333521.25,  5796390.00,
+30652.50, 12657423.75,  9874560.00,  7754568.75,   882821.25,    29936.25))
+
+dff <- data.frame(dose=c("Dead","Alive", "Delayed Dead" , "Delayed Dead","Delayed Dead","Control","Delayed Dead","Alive","Alive","Dead","Delayed Dead","Control","Delayed Dead","Alive","Dead","Delayed Dead","Delayed Dead","Control","Delayed Dead","Dead","Delayed Dead","Delayed Dead","Control"),
+    len=c(39045.00,  44385.00,  98850.00,  93206.25,  86437.50,  35523.75, 119700.00, 276097.50, 297603.75, 360127.50,
+69097.50,  19822.50,  74767.50, 265548.75,  59122.50, 127237.50,  80587.50,  25166.25, 37826.25,  58721.25,
+46451.25, 110808.75,  25421.25))
+
+
+
 my_comparisons <- list(c("Alive", "Dead"),c("Alive", "Delayed Dead"))
 
-p <- ggplot(df, aes(x=dose, y=len)) +
+p <- ggplot(dfl, aes(x=dose, y=len)) +
 geom_bar(stat="summary", 
            fun=mean,
            aes(fill=dose)) +
   geom_point(position = position_jitter(width = 0.2), color = "black")+
   scale_fill_manual(values = c("#00BFC4","#7CAE00", "#F8766D","#C77CFF"))+
   stat_compare_means(comparisons = my_comparisons)+
-  labs(title="EY123 Fluor AUC2",
+  labs(title="EY123 Sum Lum AUC2",
         x ="Condition", y = "Area Under Curve")
 p
 
 
-#ggsave("EY123 FAUC2.png")
+#ggsave("EY123 SLAUC2.png")
 ```
 
 
@@ -308,21 +426,27 @@ result <- df %>%
   group_by(ID) %>%
   summarise(across(A1:G11,sum))
 
-#newdf1<- result %>%
- #slice(seq(from = 1, to = n(), by = 2))
-#newdf2 <- result %>%
-#  slice(seq(from = 2, to = n(), by = 2))
+newdf1<- result %>%
+ slice(seq(from = 1, to = n(), by = 2))
+newdf2 <- result %>%
+ slice(seq(from = 2, to = n(), by = 2))
 
-newdf1<- newdf %>%
-  slice(seq(from = 1, to = n(), by = 2))
-newdf2 <- newdf %>%
-  slice(seq(from = 2, to = n(), by = 2))
+#newdf1<- newdf %>%
+ # slice(seq(from = 1, to = n(), by = 2))
+#newdf2 <- newdf %>%
+ # slice(seq(from = 2, to = n(), by = 2))
 
 min <-c(1430,1437.5,1445,1452.5,1460,1467.5,1475,1482.5,1490,1497.5,1505,1512.5,1520,1527.5,1535,1542.5,1550,1557.5,1565,1572.5,1580,1587.5,1595,1602.5,1610,1617.5,1625,1632.5,1640,1647.5,1655,1662.5,1670,1677.5,1685,1692.5,1700,1707.5,1715,1722.5,1730,1737.5,1745,1752.5,1760,1767.5,1775,1782.5,1790,1797.5,1805,1812.5,1820,1827.5,1835,1842.5,1850,1857.5,1865,1872.5,1880,1887.5,1895,1902.5,1910,1917.5,1925,1932.5,1940,1947.5,1955,1962.5,1970,1977.5,1985,1992.5,2000,2007.5,2015,2022.5,2030,2037.5,2045,2052.5,2060,2067.5,2075,2082.5,2090,2097.5,2105,2112.5,2120,2127.5,2135,2142.5,2150,2157.5,2165,2172.5,2180,2187.5,2195,2202.5,2210,2217.5,2225,2232.5,2240,2247.5,2255,2262.5,2270,2277.5,2285,2292.5,2300,2307.5,2315,2322.5,2330,2337.5,2345)
 
 iii <- cbind(newdf1,min)
 jjj <- cbind(newdf2,min)
 
+```
+
+
+```{r}
+b<- acf_list <- lapply(iii, acf, plot = FALSE)
+b
 ```
 
 ```{r Scarlet Lum 3}
@@ -353,11 +477,11 @@ p <- ggplot(iii, aes(x=min)) +
   geom_line(aes(y = G7, color="Dead")) + 
   geom_line(aes(y = G9, color="Dead")) + 
   geom_line(aes(y = G11, color="Control")) +  
-  labs(title="EY123 Lum 3",
+  labs(title="EY123 Sum Lum 3",
         x ="Time (min)", y = "Luminescence (AU)", color = "Legend")+
     scale_color_manual(values = colors)
 p
-#ggsave("EY123 Lum3.png")
+#ggsave("EY123 SLum3.png")
 
 
 ```
@@ -390,11 +514,11 @@ p <- ggplot(jjj, aes(x=min)) +
   geom_line(aes(y = G7, color="Dead")) + 
   geom_line(aes(y = G9, color="Dead")) + 
   geom_line(aes(y = G11, color="Control")) +
-  labs(title="EY123 Fluor 3",
+  labs(title="EY123 Sum Fluor 3",
         x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")+
     scale_color_manual(values = colors)
 p
-#ggsave("EY123 Fluor3.png")
+#ggsave("EY123 SFluor3.png")
 
 
 ```
@@ -415,27 +539,33 @@ print(my_vec)
 ```
 
 ```{r Graph3}
-df <- data.frame(dose=c("Dead","Delayed Dead", "Dead" , "Dead","Dead","Control","Dead","Delayed Dead","Delayed Dead","Dead","Dead","Control","Dead","Alive","Dead","Dead","Dead","Control","Dead","Dead","Dead","Dead","Control"),
-    len=c(33663.75,   67706.25,  160053.75,  223717.50,   98910.00,   51810.00,  183221.25,  533613.75,  203542.50,
-601601.25,   87813.75,   17910.00,  159183.75,  369986.25,   66491.25,  183030.00,  108716.25,   16676.25 ,
-79263.75,   86441.25,   20186.25,   83456.25,   17021.25))
 
+
+dfl <- data.frame(dose=c("Dead","Delayed Dead", "Dead" , "Dead","Dead","Control","Dead","Delayed Dead","Delayed Dead","Dead","Dead","Control","Dead","Alive","Dead","Dead","Dead","Control","Dead","Dead","Dead","Dead","Control"),
+    len=c(12938745.0, 42700548.8, 30163601.2,  1314071.2,  1363410.0,    88710.0, 12453840.0,   435386.2, 10231612.5,
+15563520.0, 18559470.0,    88147.5, 25995476.2,   333562.5, 13786083.8,  2697832.5 ,15464272.5 ,   83692.5,
+24962426.2, 14118667.5, 11968807.5,  2066895.0,    83715.0))
+
+dff <- data.frame(dose=c("Dead","Delayed Dead", "Dead" , "Dead","Dead","Control","Dead","Delayed Dead","Delayed Dead","Dead","Dead","Control","Dead","Alive","Dead","Dead","Dead","Control","Dead","Dead","Dead","Dead","Control"),
+    len=c(112796.25,  179216.25,  385410.00,  554598.75,  301327.50,  146880.00,  465232.50, 1246953.75,  598488.75,
+1196835.00,  276476.25,   62625.00,  316818.75,  981585.00,  210791.25,  436623.75,  297633.75,   71733.75,
+189918.75,  185370.00,   82406.25,  242778.75,   67237.50))
     
 my_comparisons <- list(c("Alive", "Dead"),c("Alive", "Control"))
 
-p <- ggplot(df, aes(x=dose, y=len)) +
+p <- ggplot(dff, aes(x=dose, y=len)) +
 geom_bar(stat="summary", 
            fun=mean,
            aes(fill=dose)) +
   geom_point(position = position_jitter(width = 0.2), color = "black")+
   scale_fill_manual(values = c("#00BFC4","#7CAE00", "#F8766D","#C77CFF"))+
   stat_compare_means(comparisons = my_comparisons)+
-  labs(title="EY123 Fluor AUC3",
+  labs(title="EY123 Sum Fluor AUC3",
         x ="Condition", y = "Area Under Curve")
 p
 
 
-#ggsave("EY123 FAUC3.png")
+#ggsave("EY123 SFAUC3.png")
 ```
 
 
@@ -489,42 +619,19 @@ sj1 <- sj %>%
   mutate(across(-min, ~ . - m))
 ```
 
-```{r smoothing}
+
+```{r Autocorrelation}
+df <- read_excel("~/Documents/Experiments/11.4.26 EY123 mScarlet.xlsx", 
+    sheet = "Sheet2")
+
+df1<- subset(df, Status1 == "Alive")
+
+ggpaired(df1, cond1 = "MaxFluor1", cond2 = "SumFluor1", color = "Status1", line.color = "gray", line.size = 0.4)+
+  stat_compare_means(paired = TRUE, method = "t.test")+
+  labs(title="EY123 Fluor Autocorrelation Read 1",
+        x ="Condition", y = "Autocorrelation")
+
+#ggsave("EY123FAPair1.png")
 
 
-p <- ggplot(sj1, aes(x=min)) + 
-  geom_smooth(aes(y = A1, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = A3, color="Delayed Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = A5, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = A7, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = A9, color="Dead"), method = "gam", span = 0.2) + 
-  #geom_smooth(aes(y = A11, color="Control")) + 
-  geom_smooth(aes(y = C1, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = C3, color="Delayed Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = C5, color="Delayed Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = C7, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = C9, color="Dead"), method = "gam", span = 0.2) + 
-  #geom_smooth(aes(y = C11, color="Control")) + 
-  geom_smooth(aes(y = E1, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = E3, color="Alive"), method = "gam", span = 0.2) +
-  geom_smooth(aes(y = E5, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = E7, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = E9, color="Dead"), method = "gam", span = 0.2) +
-  #geom_smooth(aes(y = E11, color="Control")) + 
-  geom_smooth(aes(y = G1, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = G3, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = G5, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = G7, color="Dead"), method = "gam", span = 0.2) + 
-  geom_smooth(aes(y = G9, color="Dead"), method = "gam", span = 0.2) + 
-  #geom_smooth(aes(y = G11, color="Control")) +
-  geom_vline(xintercept = 975)+
-  geom_vline(xintercept = 1425)+
-  geom_vline(xintercept = 2385)+
-  #coord_cartesian(xlim = c(0, 800), ylim = c(0, 200))+
-  labs(title="EY123 Fluor Combined",
-        x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")+
-    scale_color_manual(values = colors)
-p
-#ggsave("EY123Combined.png")
 ```
-

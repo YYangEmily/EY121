@@ -1,0 +1,131 @@
+---
+title: "EY128 Analysis"
+author: "Emily Yang"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(dplyr)
+library(readxl)
+library(ggplot2)
+library(ggpubr)
+library(DescTools)
+
+
+```
+
+```{r }
+df <- read_excel("~/Documents/Experiments/11.24.26 EY128 IMD.xlsx", 
+    sheet = "Sheet1")
+
+newdf<- df %>%
+  group_by(ID) %>%
+  summarize(across(A1:G11, max)) 
+
+min <-c(0,4.5,9,13.5,18,22.5,27,31.5,36,40.5,45,49.5,54,58.5,63,67.5,72,76.5,81,85.5,90,94.5,99,103.5,108,112.5,117,121.5,126,130.5,135,139.5,144,148.5,153,157.5,162,166.5,171,175.5,180,184.5,189,193.5,198,202.5,207,211.5,216,220.5,225,229.5,234,238.5,243,247.5,252,256.5,261,265.5,270,274.5,279,283.5,288,292.5,297,301.5,306,310.5,315,319.5,324,328.5,333,337.5,342,346.5,351,355.5,360,364.5,369,373.5,378,382.5,387,391.5,396,400.5,405,409.5,414,418.5,423,427.5,432,436.5,441,445.5,450,454.5,459,463.5,468,472.5,477,481.5,486,490.5,495,499.5,504,508.5,513,517.5,522,526.5,531,535.5,540,544.5,549,553.5,558,562.5,567,571.5,576,580.5,585,589.5,594,598.5,603,607.5,612,616.5,621,625.5,630,634.5,639,643.5,648,652.5,657,661.5,666,670.5,675,679.5,684,688.5,693,697.5,702,706.5,711,715.5,720,724.5,729,733.5,738,742.5,747,751.5,756,760.5,765,769.5,774,778.5,783,787.5,792,796.5,801,805.5,810,814.5,819,823.5,828,832.5,837,841.5,846,850.5,855,859.5,864,868.5,873,877.5,882,886.5,891,895.5,900,904.5,909,913.5,918,922.5,927,931.5,936,940.5,945)
+
+i <- cbind(newdf,min)
+
+```
+
+```{r Scarlet Lum 1}
+colors <- c("Alive" = "steelblue", "Control" = "black", "Dead" = "red", "Delayed Dead"="purple")
+
+p <- ggplot(i, aes(x=min)) + 
+  geom_line(aes(y = A1, color="Alive")) + 
+  geom_line(aes(y = A3, color="Alive")) + 
+  geom_line(aes(y = A5, color="Alive")) + 
+  geom_line(aes(y = A7, color="Alive")) + 
+  geom_line(aes(y = A9, color="Alive")) + 
+  geom_line(aes(y = A11, color="Alive")) + 
+  geom_line(aes(y = C1, color="Alive")) + 
+  geom_line(aes(y = C3, color="Alive")) + 
+  geom_line(aes(y = C5, color="Alive")) + 
+  geom_line(aes(y = C7, color="Alive")) + 
+  geom_line(aes(y = C9, color="Alive")) + 
+  geom_line(aes(y = C11, color="Alive")) + 
+  geom_line(aes(y = E1, color="Alive")) + 
+  geom_line(aes(y = E3, color="Alive")) +
+  geom_line(aes(y = E5, color="Alive")) + 
+  geom_line(aes(y = E7, color="Alive")) + 
+  geom_line(aes(y = E9, color="Alive")) +
+  geom_line(aes(y = E11, color="Dead")) + 
+  geom_line(aes(y = G1, color="Dead")) + 
+  geom_line(aes(y = G3, color="Alive")) + 
+  geom_line(aes(y = G5, color="Alive")) + 
+  geom_line(aes(y = G7, color="Alive")) + 
+  geom_line(aes(y = G9, color="Alive")) + 
+  geom_line(aes(y = G11, color="Control")) + 
+  labs(title="EY128 Lum",
+        x ="Time (min)", y = "Luminescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+#ggsave("EY128 Lum.png")
+
+```
+
+```{r Lum2}
+df <- read_excel("~/Documents/Experiments/11.24.26 EY128 IMD 2.xlsx", 
+    sheet = "Sheet1")
+
+newdf<- df %>%
+  group_by(ID) %>%
+  summarize(across(A1:G11, max)) 
+
+min <-c(973,977.5,982,986.5,991,995.5,1000,1004.5,1009,1013.5,1023,1027.5,1032,1036.5,1041,1045.5,1050,1054.5,1059,1063.5,1068,1072.5,1082,1086.5,1091,1095.5,1100,1104.5,1109,1113.5,1118,1122.5,1127,1131.5,1141,1145.5,1150,1154.5,1159,1163.5,1168,1172.5,1177,1181.5,1186,1190.5,1200,1204.5,1209,1213.5,1218,1222.5,1227,1231.5,1236,1240.5,1245,1249.5,1266,1270.5,1275,1279.5,1284,1288.5,1293,1297.5,1302,1306.5,1311,1322,1326.5,1331,1335.5,1340,1344.5,1349,1353.5,1358,1362.5,1367,1371.5,1380,1384.5,1389,1393.5,1398,1402.5,1407,1411.5,1416,1420.5,1425,1429.5,1438,1442.5,1447,1451.5,1456,1460.5,1465,1469.5,1474,1478.5,1483,1487.5,1492,1500,1504.5,1509,1513.5,1518,1522.5,1527,1531.5,1536,1540.5,1545,1549.5)
+
+i <- cbind(newdf,min)
+
+```
+
+```{r Scarlet Lum 1}
+colors <- c("Alive" = "steelblue", "Control" = "black", "Dead" = "#F42525", "10am"="#F49625","11am"="#E1F425","12pm"="#70F425", "1pm"="#25F44B", "2pm"="#25F4BB", "3pm"="#25BBF4", "4pm"="#254BF4", "5pm"="#7025F4", "6pm"="#800080","7pm"="#630330")
+
+p <- ggplot(i, aes(x=min)) + 
+  #geom_line(aes(y = A1, color="12pm")) + 
+  geom_line(aes(y = A3, color="10am")) + 
+  #geom_line(aes(y = A5, color="5pm")) + 
+  geom_line(aes(y = A7, color="10am")) + 
+  #geom_line(aes(y = A9, color="11am")) + 
+  #geom_line(aes(y = A11, color="3pm")) + 
+  #geom_line(aes(y = C1, color="2pm")) + 
+  #geom_line(aes(y = C3, color="1pm")) + 
+  #geom_line(aes(y = C5, color="2pm")) + 
+  #geom_line(aes(y = C7, color="7pm")) + 
+  geom_line(aes(y = C9, color="10am")) + 
+  #geom_line(aes(y = C11, color="1pm")) + 
+  #geom_line(aes(y = E1, color="12pm")) + 
+  #geom_line(aes(y = E3, color="3pm")) +
+  #geom_line(aes(y = E5, color="12pm")) + 
+  #geom_line(aes(y = E7, color="2pm")) + 
+  #geom_line(aes(y = E9, color="3pm")) +
+  geom_line(aes(y = E11, color="Dead")) + 
+  geom_line(aes(y = G1, color="Dead")) + 
+  #geom_line(aes(y = G3, color="11am")) + 
+  geom_line(aes(y = G5, color="10am")) + 
+  #geom_line(aes(y = G7, color="2pm")) + 
+  #geom_line(aes(y = G9, color="2pm")) + 
+  geom_line(aes(y = G11, color="Control")) +
+  geom_vline(xintercept=973)+
+  geom_vline(xintercept=1023)+
+  geom_vline(xintercept=1082)+
+  geom_vline(xintercept=1141)+
+  geom_vline(xintercept=1200)+
+  geom_vline(xintercept=1266)+
+  geom_vline(xintercept=1322)+
+  geom_vline(xintercept=1380)+
+  geom_vline(xintercept=1438)+
+  geom_vline(xintercept=1500)+
+  annotate(geom = "text",  x = 1050,y = 55000,label = "10am")+
+  labs(title="EY128 Lum2",
+        x ="Time (min)", y = "Luminescence (AU)", color = "Legend")+
+    scale_color_manual(values = colors)
+p
+#ggsave("EY128 Early.png")
+
+```
+
