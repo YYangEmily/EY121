@@ -624,14 +624,14 @@ sj1 <- sj %>%
 df <- read_excel("~/Documents/Experiments/11.4.26 EY123 mScarlet.xlsx", 
     sheet = "Sheet2")
 
-df1<- subset(df, Status1 == "Alive")
+#df1<- subset(df, Status1 == "Alive")
 
-ggpaired(df1, cond1 = "MaxFluor1", cond2 = "SumFluor1", color = "Status1", line.color = "gray", line.size = 0.4)+
+ggpaired(df, cond1 = "MaxFluor1", cond2 = "SumFluor1", line.color = "gray", line.size = 0.4)+
   stat_compare_means(paired = TRUE, method = "t.test")+
   labs(title="EY123 Fluor Autocorrelation Read 1",
         x ="Condition", y = "Autocorrelation")
 
-#ggsave("EY123FAPair1.png")
+#ggsave("EY123Auto.png")
 
 
 ```

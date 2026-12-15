@@ -50,7 +50,7 @@ colors <- c("Alive" = "steelblue", "Control" = "black", "Dead" = "red", "Delayed
 
 p <- ggplot(i, aes(x=min)) + 
   geom_line(aes(y = A1, color="RedF")) + 
-  #geom_line(aes(y = A3, color="3pm")) + 
+  #geom_line(aes(y = A3, color="Outlier")) + 
   geom_line(aes(y = A5, color="Tube1")) + 
   geom_line(aes(y = A7, color="Tube2")) + 
   geom_line(aes(y = A9, color="Tube3")) + 
@@ -110,7 +110,7 @@ colors <- c("10am" = "orange", "3pm" = "yellow", "5pm" = "darkgreen", "11pm"="pu
 
 p <- ggplot(j, aes(x=min)) + 
   geom_line(aes(y = A1, color="RedF")) + 
-  #geom_line(aes(y = A3, color="3pm")) + 
+  #geom_line(aes(y = A3, color="RedF")) + 
   geom_line(aes(y = A5, color="Tube1")) + 
   geom_line(aes(y = A7, color="Tube2")) + 
   geom_line(aes(y = A9, color="Tube3")) + 
@@ -137,7 +137,7 @@ p <- ggplot(j, aes(x=min)) +
         x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")#+
     scale_color_manual(values = colors)
 p
-#ggsave("EY129 FluorTube.png")
+#ggsave("EY129 Outlier.png")
 
 
 ```
@@ -164,17 +164,16 @@ long <- j %>%
   group_by(well) %>%
   mutate(lum_smooth = smooth(lum))
 
-mean(long)
 
 p_smooth <- ggplot(long, aes(x = min, group = well, color = status)) +
-  geom_line(aes(y = lum), alpha = 0.25, linewidth = 0.2) +  # raw
+  #geom_line(aes(y = lum), alpha = 0.25, linewidth = 0.2) +  # raw
   geom_line(aes(y = lum_smooth), linewidth = 0.45) +        # smoothed
   #geom_hline(yintercept = 32, linetype = "solid", color = "black")+
-  labs(title = "EY123 Fluor2 (smoothed)",
+  labs(title = "EY129 Fluor2 (smoothed)",
        x = "Time (min)", y = "Fluorescence (AU)", color = "Legend") +
   scale_color_manual(values = colors)
 p_smooth
-#ggsave("EY123 Fluor smoothed comp.png")
+#ggsave("EY129 Fluor smoothed comp.png")
 
 ```
 
