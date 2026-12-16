@@ -18,7 +18,7 @@ library(DescTools)
 library(writexl)
 
 # Export your table to the current working directory
-write_xlsx(j, "jtable.xlsx")
+#write_xlsx(j, "jtable.xlsx")
 ```
 
 ```{r }
@@ -56,7 +56,7 @@ j <- cbind(newdf2,min)
 ```{r}
 
 b<- acf_list <- lapply(j, acf, plot = FALSE)
-b
+
 ```
 
 ```{r Scarlet Lum 1}
@@ -100,34 +100,35 @@ colors <- c("Alive" = "steelblue", "Control" = "black", "Dead" = "red", "Delayed
 
 p <- ggplot(j, aes(x=min)) + 
   geom_line(aes(y = A1, color="Dead")) + 
-  geom_line(aes(y = A3, color="Alive")) + 
+  #geom_line(aes(y = A3, color="Alive")) + 
   geom_line(aes(y = A5, color="Alive")) + 
   geom_line(aes(y = A7, color="Alive")) + 
   geom_line(aes(y = A9, color="Alive")) + 
   #geom_line(aes(y = A11, color="Control")) + 
-  geom_line(aes(y = C1, color="Alive")) + 
-  geom_line(aes(y = C3, color="Alive")) + 
+  #geom_line(aes(y = C1, color="Alive")) + 
+  #geom_line(aes(y = C3, color="Alive")) + 
   geom_line(aes(y = C5, color="Alive")) + 
   geom_line(aes(y = C7, color="Dead")) + 
-  geom_line(aes(y = C9, color="Alive")) + 
-  geom_line(aes(y = C11, color="Control")) + 
+  #geom_line(aes(y = C9, color="Alive")) + 
+  #geom_line(aes(y = C11, color="Control")) + 
   geom_line(aes(y = E1, color="Alive")) + 
   geom_line(aes(y = E3, color="Alive")) +
   geom_line(aes(y = E5, color="Dead")) + 
-  geom_line(aes(y = E7, color="Alive")) + 
-  geom_line(aes(y = E9, color="Alive")) +
-  geom_line(aes(y = E11, color="Control")) + 
+  #geom_line(aes(y = E7, color="Alive")) + 
+  #geom_line(aes(y = E9, color="Alive")) +
+  #geom_line(aes(y = E11, color="Control")) + 
   #geom_line(aes(y = G1, color="Dead")) + 
-  geom_line(aes(y = G3, color="Alive")) + 
-  geom_line(aes(y = G5, color="Dead")) + 
+  #geom_line(aes(y = G3, color="Alive")) + 
+  #geom_line(aes(y = G5, color="Dead")) + 
   geom_line(aes(y = G7, color="Alive")) + 
   geom_line(aes(y = G9, color="Alive")) + 
-  geom_line(aes(y = G11, color="Control")) + 
-  labs(title="EY123 Max Fluor",
+  #geom_line(aes(y = G11, color="Control")) + 
+  xlim(400,757.5)+
+  labs(title="EY123 Cluster3",
         x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")+
     scale_color_manual(values = colors)
 p
-#ggsave("EY123 Fluor.png")
+#ggsave("EY123 Cluster3.png")
 
 
 ```

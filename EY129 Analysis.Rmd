@@ -109,35 +109,35 @@ geom_line(aes(y = A1, color="3pm")) +
 colors <- c("10am" = "orange", "3pm" = "yellow", "5pm" = "darkgreen", "11pm"="purple")
 
 p <- ggplot(j, aes(x=min)) + 
-  geom_line(aes(y = A1, color="RedF")) + 
-  #geom_line(aes(y = A3, color="RedF")) + 
-  geom_line(aes(y = A5, color="Tube1")) + 
-  geom_line(aes(y = A7, color="Tube2")) + 
-  geom_line(aes(y = A9, color="Tube3")) + 
-  geom_line(aes(y = A11, color="Tube3")) + 
-  geom_line(aes(y = C1, color="RedF")) + 
-  geom_line(aes(y = C3, color="RedF")) + 
-  geom_line(aes(y = C5, color="Tube1")) + 
-  geom_line(aes(y = C7, color="Tube2")) + 
-  geom_line(aes(y = C9, color="Tube3")) + 
-  geom_line(aes(y = C11, color="Tube3")) + 
-  geom_line(aes(y = E1, color="RedF")) + 
-  geom_line(aes(y = E3, color="RedF")) +
-  geom_line(aes(y = E5, color="Tube1")) + 
-  geom_line(aes(y = E7, color="Tube2")) + 
-  geom_line(aes(y = E9, color="Tube3")) +
-  geom_line(aes(y = E11, color="Tube3")) + 
-  geom_line(aes(y = G1, color="RedF")) + 
-  geom_line(aes(y = G3, color="RedF")) + 
-  geom_line(aes(y = G5, color="Tube1")) + 
-  geom_line(aes(y = G7, color="Tube2")) + 
-  geom_line(aes(y = G9, color="Tube3")) + 
-  geom_line(aes(y = G11, color="Tube3")) + 
+  #geom_line(aes(y = A1, color="3pm")) + 
+  #geom_line(aes(y = A3, color="3pm")) + 
+  #geom_line(aes(y = A5, color="11pm")) + 
+  #geom_line(aes(y = A7, color="3pm")) + 
+  geom_line(aes(y = A9, color="11pm")) + 
+  #geom_line(aes(y = A11, color="5pm")) + 
+  geom_line(aes(y = C1, color="11pm")) + 
+  #geom_line(aes(y = C3, color="3pm")) + 
+  #geom_line(aes(y = C5, color="3pm")) + 
+  #geom_line(aes(y = C7, color="3pm")) + 
+  #geom_line(aes(y = C9, color="5pm")) + 
+  #geom_line(aes(y = C11, color="3pm")) + 
+  #geom_line(aes(y = E1, color="10am")) + 
+  #geom_line(aes(y = E3, color="5pm")) +
+  #geom_line(aes(y = E5, color="11pm")) + 
+  #geom_line(aes(y = E7, color="5pm")) + 
+  #geom_line(aes(y = E9, color="11pm")) +
+  #geom_line(aes(y = E11, color="11pm")) + 
+  #geom_line(aes(y = G1, color="5pm")) + 
+  #geom_line(aes(y = G3, color="3pm")) + 
+  #geom_line(aes(y = G5, color="5pm")) + 
+  #geom_line(aes(y = G7, color="3pm")) + 
+  geom_line(aes(y = G9, color="10am")) + 
+  #geom_line(aes(y = G11, color="11pm")) + 
   labs(title="EY129 Fluor",
         x ="Time (min)", y = "Fluorescence (AU)", color = "Legend")#+
     scale_color_manual(values = colors)
 p
-#ggsave("EY129 Outlier.png")
+#ggsave("EY129 Cluster1.png")
 
 
 ```
@@ -208,6 +208,7 @@ p <- ggplot(df, aes(x=lum, y=fluor))+
   stat_cor(method = "pearson")
 p
 
+my_comparisons <- list( c("10am", "3pm"),c("10am","5pm"),c("10am","11pm"))
 
 p <- ggplot(df, aes(x=status, y=fluor)) +
 geom_bar(stat="summary", 
@@ -219,9 +220,10 @@ geom_bar(stat="summary",
         x ="Condition", y = "Area Under Curve")
 p
 
-#ggsave("EY129 Fluor AUC.png")
+#ggsave("EY129 FAUC.png")
 #"Red","Tube1","Tube2","Tube3","Tube3","Red","Red","Tube1","Tube2","Tube3","Tube3","Red","Red","Tube1","Tube2","Tube3","Tube3","Red","Red","Tube1","Tube2","Tube3","Tube3"
 #status=c("3pm","11pm","3pm","11pm","5pm","11pm","3pm","3pm","3pm","5pm","3pm","10am","5pm","11pm","5pm","11pm","11pm","5pm","3pm","5pm","3pm","10am","11pm"
+
 ```
 
 
